@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "patches": [
     {
       "name": "Clean sharing links",
@@ -102,38 +102,6 @@
       "category": null,
       "dependencies": [
         "BytecodePatch"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.spotify.music",
-          "name": "Spotify",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#1DB954",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "9.2.4.2644",
-              "versionCodes": {
-                "ARM64_V8A": 148916300
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Local files from a server",
-      "description": "Streams audio from an HTTPS WebDAV folder or Jellyfin music library into Local Files and Your Library. Configure the server in Spicetify settings; playback needs Spotify's Local audio files setting. Experimental; requires byte-range support. Not available for root mount installs.",
-      "default": false,
-      "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
       ],
       "compatiblePackages": [
         {

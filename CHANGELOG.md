@@ -1,3 +1,16 @@
+## [1.5.0](https://github.com/blazeaaa398-coder/BOS-spicetify/compare/v1.4.0...v1.5.0) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* **security:** cut server files, restrict Marketplace downloads to an HTTPS allowlist ([59a4413](https://github.com/blazeaaa398-coder/BOS-spicetify/commit/59a4413a2d0a34ab18092de979f2671abe73e86a))
+* **test:** drop the server-files mount test with the cut patch ([d3566af](https://github.com/blazeaaa398-coder/BOS-spicetify/commit/d3566af374f0ac9edfdd4df877b82d34973ee14b))
+* **test:** pass the download deadline to Marketplace.fetch in local-server tests ([468feaa](https://github.com/blazeaaa398-coder/BOS-spicetify/commit/468feaacb2f758c252bdecaa15370eb0f3a25dd7))
+* **test:** snapshot guard no longer expects the cut localfiles snapshots ([fd3ef4e](https://github.com/blazeaaa398-coder/BOS-spicetify/commit/fd3ef4ee124931c802ad3e630ce57df1211a08c7))
+
+### ✨ New Features
+
+* give the extensions that are on their own settings page ([a4741a4](https://github.com/blazeaaa398-coder/BOS-spicetify/commit/a4741a4f71a01f35c1b99d6a29db5ed12269d05e))
+
 ## [1.4.0](https://github.com/spicetify/morphe-patches/compare/v1.3.0...v1.4.0) (2026-12-07)
 
 ### 🐛 Bug Fixes
