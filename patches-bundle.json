@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-17T18:23:05",
-  "description": "## [1.5.0](https://github.com/blazeaaa398-coder/BOS-spicetify/compare/v1.4.0...v1.5.0) (2026-12-17)\n\n### 🐛 Bug Fixes\n\n* **security:** cut server files, restrict Marketplace downloads to an HTTPS allowlist ([59a4413](https://github.com/blazeaaa398-coder/BOS-spicetify/commit/59a4413a2d0a34ab18092de979f2671abe73e86a))\n* **test:** drop the server-files mount test with the cut patch ([d3566af](https://github.com/blazeaaa398-coder/BOS-spicetify/commit/d3566af374f0ac9edfdd4df877b82d34973ee14b))\n* **test:** pass the download deadline to Marketplace.fetch in local-server tests ([468feaa](https://github.com/blazeaaa398-coder/BOS-spicetify/commit/468feaacb2f758c252bdecaa15370eb0f3a25dd7))\n* **test:** snapshot guard no longer expects the cut localfiles snapshots ([fd3ef4e](https://github.com/blazeaaa398-coder/BOS-spicetify/commit/fd3ef4ee124931c802ad3e630ce57df1211a08c7))\n\n### ✨ New Features\n\n* give the extensions that are on their own settings page ([a4741a4](https://github.com/blazeaaa398-coder/BOS-spicetify/commit/a4741a4f71a01f35c1b99d6a29db5ed12269d05e))",
-  "download_url": "https://github.com/blazeaaa398-coder/BOS-spicetify/releases/download/v1.5.0/patches-1.5.0.mpp",
+  "created_at": "2026-12-17T19:49:01",
+  "description": "## [1.5.1](https://github.com/blazeaaa398-coder/BOS-spicetify/compare/v1.5.0...v1.5.1) (2026-12-17)\n\n### 🐛 Bug Fixes\n\n* privacy defaults - Spicetify extensions and Theme colors patches default false (opt-in) ([426ea3e](https://github.com/blazeaaa398-coder/BOS-spicetify/commit/426ea3e1685e443b82bea4fc6fb9b1a1377cedc4))",
+  "download_url": "https://github.com/blazeaaa398-coder/BOS-spicetify/releases/download/v1.5.1/patches-1.5.1.mpp",
   "signature_download_url": "",
-  "version": "1.5.0"
+  "version": "1.5.1"
 }

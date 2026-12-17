@@ -41,7 +41,7 @@ patches in Spotify's Spicetify settings.
 | Hide Premium tab | Yes | Hides the Premium navigation tab. Change this in Spicetify settings, then restart Spotify. |
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.5.0](https://github.com/blazeaaa398-coder/BOS-spicetify/releases/tag/v1.5.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;7 patches total
+> **[v1.5.1](https://github.com/blazeaaa398-coder/BOS-spicetify/releases/tag/v1.5.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;7 patches total
 <details open>
 <summary>📦 Spotify&nbsp;&nbsp;•&nbsp;&nbsp;7 patches</summary>
 <br>

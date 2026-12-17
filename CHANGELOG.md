@@ -1,3 +1,9 @@
+## [1.5.1](https://github.com/blazeaaa398-coder/BOS-spicetify/compare/v1.5.0...v1.5.1) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* privacy defaults - Spicetify extensions and Theme colors patches default false (opt-in) ([426ea3e](https://github.com/blazeaaa398-coder/BOS-spicetify/commit/426ea3e1685e443b82bea4fc6fb9b1a1377cedc4))
+
 ## [1.5.0](https://github.com/blazeaaa398-coder/BOS-spicetify/compare/v1.4.0...v1.5.0) (2026-12-17)
 
 ### 🐛 Bug Fixes
