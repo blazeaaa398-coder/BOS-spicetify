@@ -5,35 +5,10 @@ tests without Spotify binaries, account data, signing keys, or access tokens.
 Use the existing patches and tests as examples when authoring or porting a
 patch.
 
-For settings and server changes, use the
-[standalone development app](dev-app/) to test the shared
-extension code without rebuilding Spotify or downloading Morphe packages.
-
-## APK analysis skill
-
-The repository includes a pinned [apk-reverse skill](.agents/skills/apk-reverse/SKILL.md)
-for APK inspection, DEX comparisons, and repack diagnostics. Codex can discover
-it from `.agents/skills` on your next turn. Its source revision is recorded in
-[UPSTREAM.json](.agents/skills/apk-reverse/UPSTREAM.json).
-
-Use Python 3.10 or later. This pinned version's doctor uses
-`sys.stdlib_module_names`, which is unavailable in Python 3.9 despite the
-upstream compatibility claim. Check the tools from the repository root with
-your compatible interpreter, for example:
-
-```sh
-python3.11 .agents/skills/apk-reverse/scripts/doctor.py --json
-```
-
-For a connected device, add `--device YOUR_DEVICE_SERIAL` to select it
-explicitly. The doctor reads device state when ADB is available. If your
-tools are outside `PATH`, set `APKREV_TOOLS` to their directories, separated
-by `:` on macOS and Linux or `;` on Windows. Exit code 3 means an optional
-capability lacks a dependency; read the report for the specific capability.
-
-Use this skill alongside the Morphe workflow below. Production patches remain
-Morphe source, and the repository's artifact and device checks still apply.
-Keep APKs, signing material, and device reports outside the tracked files.
+BOS fork note: the Local files from a server patch, its standalone development
+app, and the vendored apk-reverse skill are removed in this fork; see
+BOS-AUDIT.md. Keep APKs, signing material, and device reports outside the
+tracked files.
 
 ## Build and test
 
@@ -90,7 +65,7 @@ header scrim's alphas, and Encore's icon tint pass through the theme's Compose
 hooks, and that the extension holds the role and Compose tables; without it, none of these may be present. It verifies color values and IDs, equivalent relocated XML
 selectors, the local builder hook, both final URL hooks, the preference-aware
 wrapper, the settings dialog host, no added manifest components apart from
-server files, unchanged permissions, and the APK signature. It also compares
+unchanged permissions, and the APK signature. It also compares
 all four installed settings bridge classes, the four bridge classes the same
 bundle carries for the extensions' menus and Home chips, and its Home tile
 bridge class for Home pins, with the exact bundle used for patching, including
@@ -103,13 +78,10 @@ It does not execute Spotify or cover every resource configuration.
 `python3 scripts/test-verify-artifact.py` checks its color and overlayable
 rules without an APK.
 
-For builds with optional features, add `--home-pins` and/or
-`--server-files` to match the selected patches. The checker validates their
-capability flags and the private manifest declarations of the server provider
-and browser. Other patches must not add manifest components: a root mount
-install keeps Spotify's stock manifest and never registers them, so server
-files are unavailable there. `python3 scripts/test-verify-artifact.py` checks
-this rule without an APK.
+For builds with optional features, add `--home-pins` to match the selected
+patches. No patch may add a manifest component: a root mount install keeps
+Spotify's stock manifest and never registers one a patch adds.
+`python3 scripts/test-verify-artifact.py` checks this rule without an APK.
 Add `--hide-premium-tab` for the navigation patch. Its checker verifies the
 original flag consumer, argument and result register, following conditional
 branch, installed capability, and compiled helper logic that preserves the
@@ -160,7 +132,7 @@ python3 scripts/verify-failures.py \
 ```
 
 This command creates temporary APK copies with changed settings code, a
-missing sharing fingerprint, a changed server response field, or a renamed
+missing sharing fingerprint or a renamed
 theme resource. Each case must report the expected patch failure, exit
 with status 1, and produce no output APK. Temporary copies are deleted
 afterward. The sharing-marker mutation is caught by the share URL fingerprint,
@@ -198,9 +170,7 @@ Keep compatibility targets experimental until the normal Manager source-add,
 patch, installation, and update flows pass. Test sharing with tracks, albums,
 playlists, and episodes, including timestamp links. Check theme colors in
 Home, library, player, settings, and dialogs. Pin and unpin Home shortcuts,
-restart Spotify, and confirm the shortcuts still open their targets. For
-server files, scan an HTTPS WebDAV folder, enable **Local audio files**, play
-and seek a track, interrupt a scan, and confirm recovery after restarting.
+restart Spotify, and confirm the shortcuts still open their targets.
 Confirm login, playback, queue, Connect, background playback, and
 notifications still work. Check that unsupported inputs and invalid options
 fail clearly without producing an APK. Test source updates, same-key

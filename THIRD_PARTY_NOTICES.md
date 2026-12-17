@@ -38,9 +38,10 @@ query. These adaptations were made on September 17, 2026.
 No code from binary-only candidates was imported. Spotify APKs and other
 proprietary assets are excluded.
 
-## Home pins and server files
+## Home pins
 
-Pin shortcuts on Home and Local files from a server started from
+Pin shortcuts on Home started from (Local files from a server, which also came
+from this source, is removed in the BOS fork; see BOS-AUDIT.md)
 [ImNoammm/morphe-spotify-patches](https://github.com/cvnfork/morphe-spotify-patches/tree/289d59e2bdae0fa6f16ffa0e2769351be46a94e8)
 by [ImNoammm](https://github.com/ImNoammm), at commit
 `289d59e2bdae0fa6f16ffa0e2769351be46a94e8` (August 23, 2026, GPL-3.0 as stated
@@ -176,12 +177,3 @@ and no code is copied. Two of the repositories have no license.
   [rxri/spicetify-extensions](https://github.com/rxri/spicetify-extensions/tree/5da6cf1bb723f9efd0177f5fa4f4673b9e0c0936/writeify)
   (MIT).
 
-## APK reverse engineering skill
-
-`.agents/skills/apk-reverse` contains the skill directory from
-[newliver666/apk-reverse](https://github.com/newliver666/apk-reverse/tree/7b6c6932a95f03d778e81e5e1a2cbf6f62dc97fd)
-at `7b6c6932a95f03d778e81e5e1a2cbf6f62dc97fd`, under the MIT license.
-The upstream copyright and license are retained in the skill's
-[LICENSE](.agents/skills/apk-reverse/LICENSE). The imported files are unchanged;
-`UPSTREAM.json` records their provenance. This development tool is separate
-from the patch bundle and Android extension.

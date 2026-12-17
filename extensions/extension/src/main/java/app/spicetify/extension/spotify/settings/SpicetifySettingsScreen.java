@@ -30,7 +30,6 @@ public final class SpicetifySettingsScreen extends ContextThemeWrapper {
     public static final String PAGE_HOME = "home";
     public static final String PAGE_SHARING = "sharing";
     public static final String PAGE_APPEARANCE = "appearance";
-    public static final String PAGE_SERVER = "server";
     public static final String PAGE_MARKETPLACE = "marketplace";
     /** The Marketplace, opened on its Extensions tab. */
     public static final String PAGE_EXTENSIONS = "extensions";
@@ -81,9 +80,6 @@ public final class SpicetifySettingsScreen extends ContextThemeWrapper {
         } else if (PAGE_APPEARANCE.equals(page)) {
             title = "Appearance";
             buildAppearance(content);
-        } else if (PAGE_SERVER.equals(page)) {
-            title = "Server files";
-            buildServer(content);
         } else if (PAGE_INSTALLED.equals(page)) {
             title = "Extensions";
             ExtensionSettings.build(this, content);
@@ -186,8 +182,6 @@ public final class SpicetifySettingsScreen extends ContextThemeWrapper {
                 InstalledPatches.cleanSharing() ? List.of("Clean sharing links") : List.of(), PAGE_SHARING);
         any |= category(content, "encore_icon_edit_24", "Appearance",
                 InstalledPatches.themeColors() ? List.of("Theme colors") : List.of(), PAGE_APPEARANCE);
-        any |= category(content, "encore_icon_folder_24", "Server files",
-                InstalledPatches.serverFiles() ? List.of("WebDAV", "Jellyfin") : List.of(), PAGE_SERVER);
         if (InstalledPatches.extensions()) {
             int on = Extensions.enabled(this).size();
             any |= category(content, "encore_icon_plus_alt_24", "Extensions",
@@ -249,13 +243,6 @@ public final class SpicetifySettingsScreen extends ContextThemeWrapper {
 
     private void buildAppearance(LinearLayout content) {
         if (InstalledPatches.themeColors()) ThemeSettings.build(this, content);
-    }
-
-    private void buildServer(LinearLayout content) {
-        if (!InstalledPatches.serverFiles()) return;
-        int padding = SpotifyStyle.dp(this, 16);
-        content.setPadding(padding, 0, padding, 0);
-        content.addView(new ServerFilesSettings(this));
     }
 
     private void buildMarketplace(LinearLayout content) {

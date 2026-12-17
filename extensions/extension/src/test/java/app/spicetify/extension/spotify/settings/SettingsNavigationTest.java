@@ -5,7 +5,6 @@ import android.app.Dialog;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-import app.spicetify.extension.spotify.localserver.ServerConfig;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -36,7 +35,6 @@ public class SettingsNavigationTest {
             assertNotNull(ads);
             assertNotNull(row(root, "Sharing, Clean sharing links"));
             assertNull(row(root, "Home and navigation, Premium tab"));
-            assertNull(row(root, "Server files, WebDAV • Jellyfin"));
             ads.performClick();
             assertEquals("Ads", title(ShadowDialog.getLatestDialog()));
             assertNull(Shadows.shadowOf(controller.get()).getNextStartedActivity());
@@ -44,19 +42,15 @@ public class SettingsNavigationTest {
     }
 
     @Implements(value = InstalledPatches.class, isInAndroidSdk = false)
-    public static class ThemeAndServer {
+    public static class ThemeOnly {
         @Implementation public static boolean themeColors() { return true; }
-        @Implementation public static boolean serverFiles() { return true; }
     }
 
     @Test
-    @Config(shadows = ThemeAndServer.class)
-    public void appearanceAndServerPagesRenderTheirContent() {
-        var application = RuntimeEnvironment.getApplication();
-        ServerConfig.initialize(application);
+    @Config(shadows = ThemeOnly.class)
+    public void appearancePageRendersItsContent() {
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             assertTrue(hasText(page(controller.get(), SpicetifySettingsScreen.PAGE_APPEARANCE).getWindow().getDecorView(), "OLED"));
-            assertNotNull(first(page(controller.get(), SpicetifySettingsScreen.PAGE_SERVER).getWindow().getDecorView(), ServerFilesSettings.class));
         }
     }
 
@@ -91,18 +85,6 @@ public class SettingsNavigationTest {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) {
                 View found = row(group.getChildAt(i), description);
-                if (found != null) return found;
-            }
-        }
-        return null;
-    }
-
-    private <T extends View> T first(View view, Class<T> kind) {
-        if (kind.isInstance(view)) return kind.cast(view);
-        if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                T found = first(group.getChildAt(i), kind);
                 if (found != null) return found;
             }
         }

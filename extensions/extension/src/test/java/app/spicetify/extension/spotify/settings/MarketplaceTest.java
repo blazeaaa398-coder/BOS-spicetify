@@ -304,7 +304,7 @@ public class MarketplaceTest {
         // No declared size: the answer ends when the connection closes, so the body is what's counted.
         try (ServerSocket server = serve("HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n" + repeat('x', 100), "")) {
             try {
-                Marketplace.download(url(server), 10);
+                Marketplace.fetch(url(server), 10);
                 fail("A download over the size cap was accepted");
             } catch (Marketplace.TooLargeException expected) {
                 assertEquals("Too large: " + url(server), expected.getMessage());
@@ -318,7 +318,7 @@ public class MarketplaceTest {
         try (ServerSocket server = serve("HTTP/1.1 200 OK\r\nContent-Length: 2000\r\n\r\n", repeat('x', 100))) {
             long started = System.nanoTime();
             try {
-                Marketplace.download(url(server), 1000);
+                Marketplace.fetch(url(server), 1000);
                 fail("A download declared over the size cap was read");
             } catch (Marketplace.TooLargeException expected) {
                 assertEquals("Too large: " + url(server), expected.getMessage());
@@ -334,7 +334,7 @@ public class MarketplaceTest {
         for (String status : new String[] {"403 Forbidden", "429 Too Many Requests"}) {
             try (ServerSocket server = serve("HTTP/1.1 " + status + "\r\nContent-Length: 0\r\n\r\n", "")) {
                 try {
-                    Marketplace.download(url(server), 10);
+                    Marketplace.fetch(url(server), 10);
                     fail("HTTP " + status + " was accepted");
                 } catch (Marketplace.RateLimitException expected) {
                     assertEquals("GitHub's rate limit was reached for " + url(server), expected.getMessage());
@@ -343,10 +343,35 @@ public class MarketplaceTest {
         }
         try (ServerSocket server = serve("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n", "")) {
             try {
-                Marketplace.download(url(server), 10);
+                Marketplace.fetch(url(server), 10);
                 fail("A missing file was accepted");
             } catch (FileNotFoundException expected) {
                 assertEquals(url(server), expected.getMessage());
+            }
+        }
+    }
+
+    @Test
+    public void bosRefusesDownloadsOffTheAllowlist() throws Exception {
+        // The hosts fixed callers and Marketplace files on GitHub use.
+        Marketplace.checkAllowed("https://api.github.com/search/repositories?q=x");
+        Marketplace.checkAllowed("https://raw.githubusercontent.com/o/r/main/color.ini");
+        Marketplace.checkAllowed("https://api.phonkersbase.com/api/v1/artist/all");
+        Marketplace.checkAllowed("https://zoundhub.com/data/artists-all.json");
+        for (String refused : new String[] {
+                "http://raw.githubusercontent.com/o/r/main/color.ini",
+                "https://example.com/color.ini",
+                "https://i.imgur.com/t.png",
+                "http://127.0.0.1:8080/color.ini",
+                "https://192.168.1.1/color.ini",
+                "https://raw.githubusercontent.com@evil.example/color.ini",
+                "https://raw.githubusercontent.com:8443/o/r/main/color.ini",
+                "https://cdn.jsdelivr.net/gh/o/r/app.css"}) {
+            try {
+                Marketplace.checkAllowed(refused);
+                fail("BOS allowed " + refused);
+            } catch (Marketplace.RefusedException expected) {
+                // refused before any connection is made
             }
         }
     }
@@ -445,7 +470,7 @@ public class MarketplaceTest {
 
     private static void assertTooSlow(String url) {
         try {
-            Marketplace.download(url, 8192, 200);
+            Marketplace.fetch(url, 8192, 200);
             fail("A host that trickles bytes held the download past its deadline");
         } catch (IOException expected) {
             assertTrue(expected.getMessage(), expected.getMessage().startsWith("Too slow"));

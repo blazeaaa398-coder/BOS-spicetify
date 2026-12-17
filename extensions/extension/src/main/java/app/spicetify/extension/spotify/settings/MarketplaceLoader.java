@@ -252,7 +252,7 @@ final class MarketplaceLoader {
             if (finished.get()) return;
             try {
                 if (!Marketplace.schemes(theme.title, fetcher.get(theme.schemesUrl)).isEmpty()) return;
-            } catch (FileNotFoundException | Marketplace.TooLargeException | ThemeException unusable) {
+            } catch (FileNotFoundException | Marketplace.TooLargeException | Marketplace.RefusedException | ThemeException unusable) {
                 // Dropped below.
             } catch (IOException | RuntimeException e) {
                 failure.compareAndSet(null, e);

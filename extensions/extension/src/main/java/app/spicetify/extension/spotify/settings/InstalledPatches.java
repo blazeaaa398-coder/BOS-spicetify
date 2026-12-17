@@ -16,10 +16,6 @@ public final class InstalledPatches {
         return false;
     }
 
-    public static boolean serverFiles() {
-        return false;
-    }
-
     public static boolean hidePremiumTab() {
         return false;
     }

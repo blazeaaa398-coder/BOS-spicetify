@@ -64,6 +64,13 @@ public final class Marketplace {
         }
     }
 
+    /** A download BOS refuses: not HTTPS, or a host no fixed caller or Marketplace file may use. */
+    static final class RefusedException extends IOException {
+        RefusedException(String url) {
+            super("Refused download from " + url);
+        }
+    }
+
     /** An answer over the size cap: a permanent answer, like a 404, that trying again won't change. */
     static final class TooLargeException extends IOException {
         TooLargeException(String url) {
@@ -80,9 +87,28 @@ public final class Marketplace {
 
     static final Fetcher HTTP = url -> new String(download(url, MAX_BYTES), StandardCharsets.UTF_8);
 
-    /** Reads a URL, refusing answers larger than {@code maxBytes} or still arriving after a minute. */
+    /**
+     * Reads a URL, refusing answers larger than {@code maxBytes} or still arriving after a minute.
+     * BOS: only HTTPS on an allowlisted host, with no userinfo or non-default port and no redirects,
+     * so a Marketplace manifest, script or stylesheet cannot make Spotify fetch an arbitrary host
+     * (a tracker, a LAN address, or a redirect to one). The hosts are the ones fixed callers use:
+     * GitHub's API and raw files for the Marketplace, and the two public skip lists (Basify and
+     * AI Band Blocker). A theme file or preview hosted elsewhere is refused, not fetched.
+     */
     public static byte[] download(String url, int maxBytes) throws IOException {
-        return download(url, maxBytes, DOWNLOAD_DEADLINE_MILLIS);
+        checkAllowed(url);
+        return fetch(url, maxBytes, DOWNLOAD_DEADLINE_MILLIS);
+    }
+
+    /** Throws {@link RefusedException} unless {@code url} is HTTPS on an allowlisted host. */
+    static void checkAllowed(String url) throws IOException {
+        URL parsed = new URL(url);
+        String host = parsed.getHost().toLowerCase(Locale.ROOT);
+        boolean allowed = "https".equals(parsed.getProtocol()) && parsed.getUserInfo() == null
+                && (parsed.getPort() == -1 || parsed.getPort() == 443)
+                && (host.equals("api.github.com") || host.equals("raw.githubusercontent.com")
+                        || host.equals("api.phonkersbase.com") || host.equals("zoundhub.com"));
+        if (!allowed) throw new RefusedException(url);
     }
 
     /**
@@ -90,9 +116,14 @@ public final class Marketplace {
      * {@code deadlineMillis}. The timeouts restart with every byte, so a watchdog disconnects the
      * call at the deadline, which also stops a host that trickles the headers.
      */
-    static byte[] download(String url, int maxBytes, long deadlineMillis) throws IOException {
+    /**
+     * The download itself, after {@link #checkAllowed}. Package-private so tests can serve a local
+     * socket; every production caller goes through {@link #download}, which checks the host first.
+     */
+    static byte[] fetch(String url, int maxBytes, long deadlineMillis) throws IOException {
         long started = System.nanoTime();
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
+        connection.setInstanceFollowRedirects(false); // BOS: a redirect must not leave the allowlist
         connection.setConnectTimeout(15000);
         connection.setReadTimeout(15000);
         connection.setRequestProperty("User-Agent", "spicetify-android-patches");

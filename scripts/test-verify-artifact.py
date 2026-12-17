@@ -17,20 +17,15 @@ def component(kind, name, *attributes):
 
 
 STOCK = component("activity", "com.example.Main") + component("provider", "com.example.Files")
-BROWSER = component("activity", "app.spicetify.extension.spotify.settings.ServerMusicActivity",
-                    "exported(0x01010010)=false")
-PROVIDER = component("provider", "app.spicetify.extension.spotify.localserver.ServerFileProvider",
-                     "exported(0x01010010)=false", "grantUriPermissions(0x0101001b)=false",
-                     'authorities(0x01010018)="com.spotify.music.spicetify.localserver"')
 
 
 class ManifestRuleTest(unittest.TestCase):
-    def check(self, added, server_files=False):
+    def check(self, added):
         dumps = {apk: "\n".join([f"N: android={ANDROID} (line=1)", "  E: manifest (line=1)",
                                  "    E: application (line=1)"] + lines)
                  for apk, lines in (("stock.apk", STOCK), ("patched.apk", STOCK + added))}
         with patch.object(verify.subprocess, "check_output", side_effect=lambda command, text: dumps[command[3]]):
-            verify.verify_manifest("aapt2", "stock.apk", "patched.apk", server_files)
+            verify.verify_manifest("aapt2", "stock.apk", "patched.apk")
 
     def test_unchanged_manifest_passes(self):
         self.check([])
@@ -44,12 +39,6 @@ class ManifestRuleTest(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "must not add a manifest provider"):
             self.check(component("provider", "app.spicetify.Added", "exported(0x01010010)=false"))
 
-    def test_server_files_add_only_their_browser_and_provider(self):
-        self.check(BROWSER + PROVIDER, server_files=True)
-        with self.assertRaisesRegex(AssertionError, "Server browser does not match"):
-            self.check(BROWSER + PROVIDER)
-        with self.assertRaisesRegex(AssertionError, "must not add a manifest activity"):
-            self.check(BROWSER + PROVIDER + component("activity", "app.spicetify.Added"), server_files=True)
 
 
 class ThemeRuleTest(unittest.TestCase):

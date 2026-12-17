@@ -143,7 +143,7 @@ public class WebApiTest {
             new Thread(serving, "Web API test server").start();
 
             try {
-                WebApi.HTTP.get("http://127.0.0.1:" + server.getLocalPort() + "/v1/search?q=a", "tok");
+                WebApi.fetch("http://127.0.0.1:" + server.getLocalPort() + "/v1/search?q=a", "tok");
                 fail("expected IOException");
             } catch (IOException expected) {
                 assertEquals("the Web API answered HTTP 429", expected.getMessage());
@@ -293,6 +293,24 @@ public class WebApiTest {
     }
 
     @Test
+    public void bosBlockingGetRefusesAnyHostButTheWebApi() throws Exception {
+        WebApi.checkApiUrl("https://api.spotify.com/v1/search?q=a");
+        for (String refused : new String[] {
+                "http://api.spotify.com/v1/me",
+                "https://example.com/v1/me",
+                "https://api.spotify.com@evil.example/v1/me",
+                "https://api.spotify.com:8443/v1/me"}) {
+            try {
+                WebApi.blockingGet(refused, "SECRET-TOKEN");
+                fail("BOS sent the token to " + refused);
+            } catch (IOException expected) {
+                assertEquals("not a Web API address", expected.getMessage());
+                assertFalse(expected.getMessage().contains("SECRET-TOKEN"));
+            }
+        }
+    }
+
+    @Test
     public void theRealGetRefusesAnAnswerOverTheCap() throws Exception {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
             new Thread(() -> {
@@ -310,7 +328,7 @@ public class WebApiTest {
             }, "Web API test server").start();
 
             try {
-                WebApi.blockingGet("http://127.0.0.1:" + server.getLocalPort() + "/v1/me", "abc");
+                WebApi.fetch("http://127.0.0.1:" + server.getLocalPort() + "/v1/me", "abc");
                 fail("expected IOException");
             } catch (IOException expected) {
                 assertEquals("the Web API's answer is too large", expected.getMessage());
@@ -352,7 +370,7 @@ public class WebApiTest {
             });
             new Thread(serving, "Web API test server").start();
             try {
-                WebApi.blockingGet("http://127.0.0.1:" + server.getLocalPort() + "/v1/tracks/a", "SECRET-TOKEN");
+                WebApi.fetch("http://127.0.0.1:" + server.getLocalPort() + "/v1/tracks/a", "SECRET-TOKEN");
                 throw new AssertionError("expected a RateLimited");
             } catch (WebApi.RateLimited expected) {
                 assertFalse(expected.getMessage().contains("SECRET-TOKEN"));

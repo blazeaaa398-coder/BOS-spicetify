@@ -2,12 +2,12 @@ group = "app.spicetify"
 
 patches {
     about {
-        name = "Spicetify Android patches"
-        description = "Spotify Android customization patches compatible with Morphe"
-        source = "https://github.com/spicetify/morphe-patches"
+        name = "BOS Spicetify Android patches"
+        description = "BOS fork of Spicetify Android patches for Spotify, compatible with Morphe. Local files from a server removed; Marketplace downloads restricted to an HTTPS host allowlist. See BOS-AUDIT.md"
+        source = "https://github.com/blazeaaa398-coder/BOS-spicetify"
         author = "Spicetify"
         contact = "na"
-        website = "https://github.com/spicetify/morphe-patches"
+        website = "https://github.com/blazeaaa398-coder/BOS-spicetify"
         license = "GPLv3"
     }
 }

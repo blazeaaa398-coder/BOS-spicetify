@@ -197,7 +197,6 @@ class VerifySettingsDexTest {
                 () -> screen(m -> m.getName().equals("open") ? null : m,
                         "Landroid/view/ContextThemeWrapper;"));
         String app = "Lp/cve1;";
-        // Server files put their track-process gate before the startup hook, so find the hook.
         reject("missing startup", () -> mutate(app, "onCreate", c -> c.remove(startup(c))));
         reject("duplicate startup", () -> mutate(app, "onCreate", c -> c.add(startup(c), c.get(startup(c)))));
         reject("misplaced startup", () -> mutate(app, "onCreate",

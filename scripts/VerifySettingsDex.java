@@ -133,8 +133,8 @@ class VerifySettingsDex {
 
     public static void main(String[] args) throws Exception {
         require(
-                args.length == 4 || args.length == 6,
-                "Usage: VerifySettingsDex.java APK SHARING_ENABLED THEME_ENABLED BUNDLE [HOME_ENABLED SERVER_ENABLED]");
+                args.length == 4 || args.length == 5,
+                "Usage: VerifySettingsDex.java APK SHARING_ENABLED THEME_ENABLED BUNDLE [HOME_ENABLED]");
         require(
                 Set.of("0", "1").contains(args[1]) && Set.of("0", "1").contains(args[2]),
                 "Expected boolean flags 0 or 1");
@@ -148,11 +148,9 @@ class VerifySettingsDex {
             }
         }
         verify(args[1].equals("1"), args[2].equals("1"));
-        if (args.length == 6) {
-            require(Set.of("0", "1").contains(args[4]) && Set.of("0", "1").contains(args[5]),
-                    "Expected optional capability flags 0 or 1");
+        if (args.length == 5) {
+            require(Set.of("0", "1").contains(args[4]), "Expected optional capability flag 0 or 1");
             verifyCapability("homePins", args[4].equals("1"));
-            verifyCapability("serverFiles", args[5].equals("1"));
         }
         System.out.println(
                 "Settings DEX verified: one startup hook, one native settings row hook,"
@@ -234,16 +232,13 @@ class VerifySettingsDex {
                             continue;
                         }
                         startup++;
-                        // Server files return early in their track process first; VerifyLibraryDex checks that gate.
                         require(
                                 c.getType().equals("Lp/cve1;")
                                         && m.getName().equals("onCreate")
                                         && m.getParameterTypes().isEmpty()
                                         && m.getReturnType().equals("V")
                                         && !AccessFlags.STATIC.isSet(m.getAccessFlags())
-                                        && (n == 0 || (n == 4 && call(code.get(0),
-                                                "Lapp/spicetify/extension/spotify/localserver/ServerProcess;",
-                                                "skipApplication"))),
+                                        && n == 0,
                                 "Settings startup hook must begin Application.onCreate");
                         require(
                                 i.getOpcode() == Opcode.INVOKE_STATIC_RANGE

@@ -410,7 +410,8 @@ final class MarketplaceSettings extends LinearLayout {
         } else {
             try {
                 image = backgrounds.get(url);
-            } catch (FileNotFoundException gone) {
+            } catch (FileNotFoundException | Marketplace.RefusedException gone) {
+                // BOS: a background image hosted off the allowlist is skipped; the colors still apply.
                 return null;
             }
         }
@@ -425,7 +426,8 @@ final class MarketplaceSettings extends LinearLayout {
     private static String text(String url) throws IOException {
         try {
             return fetcher.get(url);
-        } catch (FileNotFoundException gone) {
+        } catch (FileNotFoundException | Marketplace.RefusedException gone) {
+            // BOS: a script or stylesheet hosted off the allowlist names no image here.
             return null;
         }
     }

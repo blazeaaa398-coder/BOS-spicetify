@@ -279,10 +279,30 @@ final class WebApi {
         }
     }
 
-    /** The GET itself, with no pace: {@link #HTTP} paces it. */
+    /**
+     * The GET itself, with no pace: {@link #HTTP} paces it. BOS: the address is checked here, at the
+     * one place the token is sent, not only by callers: HTTPS on api.spotify.com, no userinfo or
+     * non-default port, and no redirects, so the bearer token cannot be carried to another host.
+     */
     static String blockingGet(String url, String token) throws IOException {
+        checkApiUrl(url);
+        return fetch(url, token);
+    }
+
+    /** Throws unless {@code url} is an HTTPS api.spotify.com address. The message quotes no address. */
+    static void checkApiUrl(String url) throws IOException {
+        URL parsed = new URL(url);
+        if (!"https".equals(parsed.getProtocol()) || !"api.spotify.com".equalsIgnoreCase(parsed.getHost())
+                || parsed.getUserInfo() != null || (parsed.getPort() != -1 && parsed.getPort() != 443)) {
+            throw new IOException("not a Web API address");
+        }
+    }
+
+    /** The request after {@link #checkApiUrl}; package-private so tests can serve a local socket. */
+    static String fetch(String url, String token) throws IOException {
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
         try {
+            connection.setInstanceFollowRedirects(false);
             connection.setConnectTimeout(TIMEOUT_MILLIS);
             connection.setReadTimeout(TIMEOUT_MILLIS);
             connection.setRequestProperty("Authorization", "Bearer " + token);

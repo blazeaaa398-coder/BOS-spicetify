@@ -95,35 +95,13 @@ def manifest_blocks(aapt2, apk):
     return blocks
 
 
-def verify_manifest(aapt2, stock, patched, server_files=False):
+def verify_manifest(aapt2, stock, patched):
     before, after = (manifest_blocks(aapt2, apk) for apk in (stock, patched))
-    browsers = [body for kind, body in after if kind == "activity"
-                and '="app.spicetify.extension.spotify.settings.ServerMusicActivity"' in body]
-    if len(browsers) != int(server_files):
-        raise AssertionError("Server browser does not match the selected patches")
-    for browser in browsers:
-        if not re.search(r":exported\(0x[0-9a-f]+\)=false", browser):
-            raise AssertionError("Server browser activity must be non-exported")
-        if "E: intent-filter" in browser:
-            raise AssertionError("Server browser activity must have no public intent filter")
-    providers = [body for kind, body in after if kind == "provider"
-                 and '="app.spicetify.extension.spotify.localserver.ServerFileProvider"' in body]
-    if len(providers) != int(server_files):
-        raise AssertionError("Server provider does not match the selected patches")
-    if providers:
-        provider = providers[0]
-        for attribute in ("exported", "grantUriPermissions"):
-            if not re.search(rf":{attribute}\(0x[0-9a-f]+\)=false", provider):
-                raise AssertionError(f"Server provider must disable {attribute}")
-        if '="com.spotify.music.spicetify.localserver"' not in provider:
-            raise AssertionError("Server provider authority changed")
-        if "E: grant-uri-permission" in provider or "E: intent-filter" in provider:
-            raise AssertionError("Server provider must not expose URI grants or intent filters")
-    # A root mount install keeps the stock manifest, so it never registers a component a patch adds.
-    # Server files, which mount installs can't select, add only the browser and provider above.
+    # BOS: no patch adds a manifest component (the server-files provider/activity are cut), and a
+    # root mount install keeps the stock manifest, so it never registers one a patch adds.
     for kind in ("activity", "activity-alias", "service", "receiver", "provider"):
         added = sum(k == kind for k, _ in after) - sum(k == kind for k, _ in before)
-        if added != (int(server_files) if kind in ("activity", "provider") else 0):
+        if added != 0:
             raise AssertionError(f"Patches must not add a manifest {kind}")
     def permissions(blocks):
         return sorted(re.sub(r" \(line=\d+\)", "", body)
@@ -143,7 +121,6 @@ def main():
     parser.add_argument("--apksigner", required=True)
     parser.add_argument("--sharing", action="store_true")
     parser.add_argument("--home-pins", action="store_true")
-    parser.add_argument("--server-files", action="store_true")
     parser.add_argument("--hide-premium-tab", action="store_true")
     parser.add_argument("--hide-brand-ads", action="store_true")
     parser.add_argument("--hide-player-ad-cards", action="store_true")
@@ -178,22 +155,17 @@ def main():
         args.java, "-Xmx2g", "-cp", str(args.desktop),
         str(Path(__file__).with_name("VerifySharingDex.java")),
         str(args.patched), "1" if args.sharing else "0",
-        "1" if args.sharing or args.theme or args.home_pins or args.server_files or args.hide_premium_tab or args.hide_brand_ads or args.hide_player_ad_cards or args.extensions else "0",
+        "1" if args.sharing or args.theme or args.home_pins or args.hide_premium_tab or args.hide_brand_ads or args.hide_player_ad_cards or args.extensions else "0",
     ], check=True)
-    if args.sharing or args.theme or args.home_pins or args.server_files or args.hide_premium_tab or args.hide_brand_ads or args.hide_player_ad_cards or args.extensions:
-        verify_manifest(args.aapt2, args.stock, args.patched, args.server_files)
+    if args.sharing or args.theme or args.home_pins or args.hide_premium_tab or args.hide_brand_ads or args.hide_player_ad_cards or args.extensions:
+        verify_manifest(args.aapt2, args.stock, args.patched)
         subprocess.run([
             args.java, "-Xmx2g", "-cp", str(args.desktop),
             str(Path(__file__).with_name("VerifySettingsDex.java")),
             str(args.patched), "1" if args.sharing else "0", "1" if args.theme else "0",
             str(args.bundle),
-            "1" if args.home_pins else "0", "1" if args.server_files else "0",
+            "1" if args.home_pins else "0",
         ], check=True)
-    subprocess.run([
-        args.java, "-Xmx2g", "-cp", str(args.desktop),
-        str(Path(__file__).with_name("VerifyLibraryDex.java")),
-        str(args.patched), "1" if args.server_files else "0",
-    ], check=True)
     subprocess.run([
         args.java, "-Xmx2g", "-cp", str(args.desktop),
         str(Path(__file__).with_name("VerifyThemeDex.java")),
@@ -221,7 +193,7 @@ def main():
         "bundleSha256": digest(args.bundle),
         "defaultColorsChecked": len(before), "theme": args.theme, "themeOverlayable": overlayable,
         "sharing": args.sharing, "signatureVerified": True,
-        "homePins": args.home_pins, "serverFiles": args.server_files,
+        "homePins": args.home_pins,
         "hidePremiumTab": args.hide_premium_tab, "hideBrandAds": args.hide_brand_ads,
         "hidePlayerAdCards": args.hide_player_ad_cards, "extensions": args.extensions,
     }, indent=2))

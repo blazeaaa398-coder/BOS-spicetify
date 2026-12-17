@@ -1,33 +1,34 @@
-# Spicetify Android patches
+# BOS Spicetify Android patches
 
+BOS fork of [spicetify/morphe-patches](https://github.com/spicetify/morphe-patches):
 Spotify Android customizations for use with [Morphe](https://morphe.software/).
 This repository publishes patch source and bundles, not Spotify APKs.
+
+**BOS changes** (see [BOS-AUDIT.md](BOS-AUDIT.md)): the **Local files from a
+server** patch is removed entirely — its WebDAV/Jellyfin code stored a password
+and a Jellyfin token in plaintext app preferences, and its classes shipped in
+every patched APK whether or not the patch was selected. Marketplace downloads
+(theme files, scripts, stylesheets, previews and background images) are
+restricted to HTTPS on a small host allowlist with no redirects, so a theme
+manifest cannot make Spotify fetch an arbitrary host; a preview or background
+image hosted elsewhere (for example on an image host or a CDN) simply does not
+load, and a theme whose `color.ini` is hosted elsewhere is not listed. These
+patches do not give Premium and do not remove audio ads.
 
 <!-- prettier-ignore -->
 > [!NOTE]
 > These patches target Spotify 9.2.4.2644, ARM64. Other Spotify versions are
 > not supported.
 
-[**➕ Add Spicetify to Morphe**](https://morphe.software/add-source?github=spicetify/morphe-patches/tree/main)
+[**➕ Add Spicetify to Morphe**](https://morphe.software/add-source?github=blazeaaa398-coder/BOS-spicetify/tree/main)
 
 Open this link on Android with Morphe Manager installed to add the stable
 source. Releases are published from `main`.
 
 ## Patches
 
-Morphe Manager recommends seven patches. To install **Local files from a
-server**, select it in **Expert mode**. After installation, customize the
+Morphe Manager recommends all seven patches. After installation, customize the
 patches in Spotify's Spicetify settings.
-
-Server files stream from an HTTPS WebDAV folder or a Jellyfin library. They
-also add server albums and artists to Your Library, after
-Spotify's own items, with a filter chip named after the provider (for example
-**Jellyfin**) that shows only server items. Tapping a server album opens it and
-plays it in order through Spotify's player; tapping an artist opens the artist.
-Playback needs Spotify's **Local audio files** setting (Settings → Apps and
-devices). The last completed scan is saved on the device, so server items are
-available as soon as Spotify starts while a fresh scan runs. This was tested on a
-Pixel 8 with a 35,000-track Jellyfin library.
 
 | Patch | Recommended in Morphe | Behavior |
 | --- | --- | --- |
@@ -38,10 +39,9 @@ Pixel 8 with a 35,000-track Jellyfin library.
 | Hide Home and Browse ads | Yes | Hides image and video brand-ad sections on Home and Browse. |
 | Hide player ad cards | Yes | Hides image brand-ad cards and embedded ad pages in Now Playing. |
 | Hide Premium tab | Yes | Hides the Premium navigation tab. Change this in Spicetify settings, then restart Spotify. |
-| Local files from a server | Opt-in | Streams an HTTPS WebDAV folder or Jellyfin library into Local Files and Your Library, with its own filter chip. Requires Android 8 or later, byte-range support, and Spotify's Local audio files setting; configure the server in Spotify's Spicetify settings. Not available for root mount installs, because its track provider and server browser must be in the manifest. |
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.4.0](https://github.com/spicetify/morphe-patches/releases/tag/v1.4.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;8 patches total
+> **[v1.4.0](https://github.com/blazeaaa398-coder/BOS-spicetify/releases/tag/v1.4.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;8 patches total
 <details open>
 <summary>📦 Spotify&nbsp;&nbsp;•&nbsp;&nbsp;8 patches</summary>
 <br>
@@ -68,7 +68,7 @@ Pixel 8 with a 35,000-track Jellyfin library.
 
 ## Install
 
-Releases are listed on the [releases page](https://github.com/spicetify/morphe-patches/releases).
+Releases are listed on the [releases page](https://github.com/blazeaaa398-coder/BOS-spicetify/releases).
 Version 1.0.0 was patched with Morphe Manager and tested on a Pixel 8.
 
 A patched APK uses a different signing certificate from stock Spotify. Installing it with
@@ -84,7 +84,7 @@ instead of adding it again. To add it manually and patch Spotify:
 2. Paste the following source URL, then select **Add**.
 
    ```text
-   https://raw.githubusercontent.com/spicetify/morphe-patches/refs/heads/main/patches-bundle.json
+   https://raw.githubusercontent.com/blazeaaa398-coder/BOS-spicetify/refs/heads/main/patches-bundle.json
    ```
 
    If your source uses the former `dev` URL, switch to this `main` URL.
@@ -98,7 +98,6 @@ instead of adding it again. To add it manually and patch Spotify:
    granting **All files access**, turn off **Settings > System > Custom file
    picker** in Manager first.
 6. In Expert mode, adjust the selection, then select **Proceed to patching**.
-   To add server files, select **Local files from a server**.
 7. Wait for **Patching complete**, then select **Install**. If Manager reports
    a certificate conflict, uninstall the existing app only after accepting
    the data loss described above. Confirm installation in Android's dialog.
@@ -137,14 +136,15 @@ desktop Marketplace offers, most stars first, with previews and search. Tap one
 to download its `color.ini` and choose a color scheme. Its colors apply, and
 so does the background image it shows on desktop when its scripts or
 `user.css` name one, as Hazy's and CyberNight's do. The list is kept for six
-hours, and **Refresh** reloads it from GitHub. **Galaxy V2**, pinned at the
+hours, and **Refresh** reloads it from GitHub. In this BOS fork those downloads
+only go to allowlisted HTTPS hosts (GitHub), never to a host a theme names. **Galaxy V2**, pinned at the
 top, brings Galaxy's colors and background image. A background image shows
 behind Spotify's main screen, whose pages turn see-through over it, and
 **Appearance** offers **Blur background image** while one is in use.
 **Paste a Spicetify theme** takes a desktop theme's
 `color.ini`, or CSS with `--spice-*` colors, and lets you choose its color
 scheme and an accent key such as Catppuccin's `mauve`. Settings that Spotify
-reads at startup, such as themes, offer to restart Spotify for you. Home pins and server files have their own
+reads at startup, such as themes, offer to restart Spotify for you. Home pins have their own
 controls here when installed.
 
 With **Spicetify extensions** installed, **Extensions** on the Spicetify page
@@ -156,12 +156,6 @@ extension with an Android
 version comes first, with a switch, and any other says **Desktop only** and
 opens its GitHub page. Without Theme colors, the **Themes** tab says what its
 themes need.
-
-For server files, enter an HTTPS WebDAV folder URL and credentials in
-**Spicetify**, turn on **Use server files**, then select **Save and scan**.
-After **Tracks ready** appears, return to **Settings and privacy > Apps and
-devices**, enable **Local audio files**, then open **Local Files** in your
-library. The server must support byte-range requests.
 
 To update an existing Manager-signed installation, update **Spicetify Android
 patches** in **Sources**, open Spotify's entry in Manager, and select **Patch**.
