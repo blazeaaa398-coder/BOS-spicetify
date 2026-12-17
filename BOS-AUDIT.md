@@ -174,3 +174,7 @@ offered restart, and `maxMemory` sizing).
 - The allowlist is a BOS policy choice: if a wanted theme is hosted
   elsewhere, the fix is to mirror its files to GitHub, not to widen the
   list casually.
+
+## Second privacy pass (2026-12-17)
+
+Spicetify extensions and Theme colors patches now default OFF (opt-in only); all other patch defaults unchanged.

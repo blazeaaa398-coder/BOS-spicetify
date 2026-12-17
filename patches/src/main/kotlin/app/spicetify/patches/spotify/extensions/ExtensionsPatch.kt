@@ -196,7 +196,7 @@ val extensionsPatch = bytecodePatch(
         "Ratings, Writeify, Playlists with this song, Playlist intersection, Find duplicate tracks, All of " +
         "Artist, Play without Context, Context Switcher, LuckyLP, Autoplay, Weighted Playlists, Bookmark, " +
         "Loopy Loop, Skip song part, Play Next and Queue Time.",
-    default = true,
+    default = false,
 ) {
     compatibleWith(spotifyCompatibility)
     dependsOn(settingsPatch, playerBridgePatch)
