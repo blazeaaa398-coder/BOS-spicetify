@@ -304,7 +304,7 @@ public class MarketplaceTest {
         // No declared size: the answer ends when the connection closes, so the body is what's counted.
         try (ServerSocket server = serve("HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n" + repeat('x', 100), "")) {
             try {
-                Marketplace.fetch(url(server), 10);
+                Marketplace.fetch(url(server), 10, 60_000);
                 fail("A download over the size cap was accepted");
             } catch (Marketplace.TooLargeException expected) {
                 assertEquals("Too large: " + url(server), expected.getMessage());
@@ -318,7 +318,7 @@ public class MarketplaceTest {
         try (ServerSocket server = serve("HTTP/1.1 200 OK\r\nContent-Length: 2000\r\n\r\n", repeat('x', 100))) {
             long started = System.nanoTime();
             try {
-                Marketplace.fetch(url(server), 1000);
+                Marketplace.fetch(url(server), 1000, 60_000);
                 fail("A download declared over the size cap was read");
             } catch (Marketplace.TooLargeException expected) {
                 assertEquals("Too large: " + url(server), expected.getMessage());
@@ -334,7 +334,7 @@ public class MarketplaceTest {
         for (String status : new String[] {"403 Forbidden", "429 Too Many Requests"}) {
             try (ServerSocket server = serve("HTTP/1.1 " + status + "\r\nContent-Length: 0\r\n\r\n", "")) {
                 try {
-                    Marketplace.fetch(url(server), 10);
+                    Marketplace.fetch(url(server), 10, 60_000);
                     fail("HTTP " + status + " was accepted");
                 } catch (Marketplace.RateLimitException expected) {
                     assertEquals("GitHub's rate limit was reached for " + url(server), expected.getMessage());
@@ -343,7 +343,7 @@ public class MarketplaceTest {
         }
         try (ServerSocket server = serve("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n", "")) {
             try {
-                Marketplace.fetch(url(server), 10);
+                Marketplace.fetch(url(server), 10, 60_000);
                 fail("A missing file was accepted");
             } catch (FileNotFoundException expected) {
                 assertEquals(url(server), expected.getMessage());
