@@ -51,7 +51,7 @@ class ExtensionsPatchTest {
         // class this patch changes and another pins would make that one refuse whenever it ran second.
         val snapshots = File("src/main/resources").walk()
             .filter { it.extension == "properties" && it.parentFile.name != "extensions" }.toList()
-        assertTrue(snapshots.any { it.parentFile.name == "localfiles" }, "no snapshots found in $snapshots")
+        assertTrue(snapshots.any { it.parentFile.name == "settings" }, "no snapshots found in $snapshots") // BOS: localfiles snapshots are cut with the server patch
         val pinned = snapshots.flatMap { file -> Properties().apply { file.inputStream().use(::load) }.stringPropertyNames() }
         assertEquals(emptySet<String>(), changed intersect pinned.toSet())
     }
